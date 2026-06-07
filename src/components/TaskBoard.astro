@@ -1,0 +1,399 @@
+---
+// src/components/TaskBoard.astro
+---
+<div class="w-full max-w-[1400px] mx-auto px-6 pt-10 pb-16 md:pt-12 md:pb-20">
+  <!-- Header & Stats -->
+  <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-8 mb-10">
+    <div class="space-y-3 w-full md:w-auto">
+      <div class="inline-block px-2.5 py-0.5 bg-canvas-soft-2 border border-hairline rounded text-[10px] font-mono tracking-widest text-mute uppercase">
+        SYSTEM // OBJECTIVES
+      </div>
+      <h1 class="text-4xl md:text-5xl font-semibold tracking-[-0.04em] text-ink leading-tight">
+        Objectives.
+      </h1>
+      <p class="text-body text-sm md:text-base font-normal max-w-md">
+        Precision task management for elite synchronization.
+      </p>
+    </div>
+    
+    <div class="flex gap-3 shrink-0 flex-wrap sm:flex-nowrap w-full md:w-auto">
+      <button id="enable-notifications" class="bg-canvas border border-hairline shadow-lvl2 hover:bg-canvas-soft-2 p-4 rounded-md flex flex-col items-center justify-center min-w-[100px] transition-all group cursor-pointer flex-1 sm:flex-initial">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="text-mute group-hover:text-ink transition-colors"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span class="text-[9px] font-mono font-medium text-mute uppercase tracking-wider mt-2.5 transition-colors">Alerts Off</span>
+      </button>
+      <div class="bg-canvas border border-hairline shadow-lvl2 p-4 rounded-md flex flex-col items-center justify-center min-w-[100px] flex-1 sm:flex-initial">
+        <span id="stat-total" class="font-mono text-2xl font-semibold text-ink leading-none">0</span>
+        <span class="text-[9px] font-mono font-medium text-mute uppercase tracking-wider mt-2.5">Total</span>
+      </div>
+      <div class="bg-canvas border border-hairline shadow-lvl2 p-4 rounded-md flex flex-col items-center justify-center min-w-[100px] flex-1 sm:flex-initial">
+        <span id="stat-done" class="font-mono text-2xl font-semibold text-success leading-none">0</span>
+        <span class="text-[9px] font-mono font-medium text-mute uppercase tracking-wider mt-2.5">Cleared</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Entry Form -->
+  <div class="bg-canvas border border-hairline rounded-lg shadow-lvl4 p-5 md:p-6 mb-10 transition-all focus-within:border-hairline-strong">
+    <div class="flex flex-col lg:flex-row gap-6 items-center w-full">
+      <div class="relative flex-1 w-full">
+        <input 
+          id="task-input"
+          type="text" 
+          placeholder="Deploy a new objective…" 
+          class="w-full h-12 bg-transparent text-lg font-medium outline-none placeholder:text-mute text-ink"
+        />
+      </div>
+      
+      <div class="flex flex-col sm:flex-row gap-4 w-full lg:w-auto items-stretch sm:items-center">
+        <!-- Date & Alert Controls -->
+        <div class="flex items-center gap-2 bg-canvas-soft-2 px-3 h-10 rounded border border-hairline w-full sm:w-auto">
+          <input 
+            id="task-date"
+            type="date" 
+            class="bg-transparent text-[10px] font-mono font-medium uppercase tracking-wider outline-none text-body focus:text-ink cursor-pointer w-full sm:w-auto"
+          />
+          <button id="alert-toggle" type="button" class="p-1 rounded hover:bg-canvas text-mute hover:text-ink transition-colors cursor-pointer" title="Enable alert for this task">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          </button>
+        </div>
+
+        <!-- Priority Select Group -->
+        <div class="flex bg-canvas-soft-2 p-0.5 h-10 rounded border border-hairline w-full sm:w-auto justify-between items-center shrink-0">
+          <button data-prio="low" class="p-btn px-4 h-full rounded-sm text-[10px] font-sans font-medium uppercase tracking-wider transition-all text-body hover:text-ink cursor-pointer">Low</button>
+          <button data-prio="medium" class="p-btn px-4 h-full rounded-sm text-[10px] font-sans font-medium uppercase tracking-wider transition-all bg-canvas text-ink shadow-sm border border-hairline/50 cursor-pointer">Med</button>
+          <button data-prio="high" class="p-btn px-4 h-full rounded-sm text-[10px] font-sans font-medium uppercase tracking-wider transition-all text-body hover:text-ink cursor-pointer">High</button>
+        </div>
+        
+        <button id="add-btn" class="button-primary w-full sm:w-auto shrink-0 cursor-pointer group">
+          <span>Deploy</span>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="transition-transform group-hover:rotate-90"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filters & Search -->
+  <div class="flex flex-col md:flex-row gap-6 justify-between items-center mb-8 w-full">
+    <div class="flex items-center gap-2 overflow-x-auto scrollbar-hide w-full md:w-auto py-1">
+      <button data-filter="all" class="f-btn h-8 px-4 rounded-full text-xs font-medium bg-primary text-on-primary border border-primary shadow-sm transition-all cursor-pointer">All</button>
+      <button data-filter="active" class="f-btn h-8 px-4 rounded-full text-xs font-medium bg-canvas text-body border border-hairline hover:text-ink hover:bg-canvas-soft-2 transition-all cursor-pointer">Active</button>
+      <button data-filter="scheduled" class="f-btn h-8 px-4 rounded-full text-xs font-medium bg-canvas text-body border border-hairline hover:text-ink hover:bg-canvas-soft-2 transition-all cursor-pointer">Scheduled</button>
+      <button data-filter="completed" class="f-btn h-8 px-4 rounded-full text-xs font-medium bg-canvas text-body border border-hairline hover:text-ink hover:bg-canvas-soft-2 transition-all cursor-pointer">Cleared</button>
+      <div class="w-px h-4 bg-hairline mx-2 shrink-0"></div>
+      <button data-filter="low" class="f-btn h-8 px-4 rounded-full text-xs font-medium bg-canvas border border-hairline text-link hover:bg-canvas-soft-2 transition-all cursor-pointer">Low</button>
+      <button data-filter="medium" class="f-btn h-8 px-4 rounded-full text-xs font-medium bg-canvas border border-hairline text-medium hover:bg-canvas-soft-2 transition-all cursor-pointer">Med</button>
+      <button data-filter="high" class="f-btn h-8 px-4 rounded-full text-xs font-medium bg-canvas border border-hairline text-high hover:bg-canvas-soft-2 transition-all cursor-pointer">High</button>
+    </div>
+    
+    <div class="relative w-full md:w-64">
+      <input id="search-input" type="text" placeholder="Filter objectives…" class="w-full h-8 bg-canvas border border-hairline rounded-md pl-8 pr-4 text-xs outline-none focus:border-hairline-strong focus:bg-canvas-soft text-ink placeholder:text-mute" />
+      <svg class="absolute left-2.5 top-1/2 -translate-y-1/2 text-mute" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+    </div>
+  </div>
+
+  <!-- List -->
+  <div id="task-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    <!-- Empty State -->
+    <div id="empty-state" class="col-span-full py-16 text-center bg-canvas border border-dashed border-hairline-strong rounded-lg shadow-lvl1">
+      <div class="flex flex-col items-center justify-center opacity-40">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-mute"><path d="M12 5v14M5 12h14"/></svg>
+        <p class="mt-3 text-sm font-bold tracking-tight text-ink font-sans">No Active Objectives.</p>
+        <p class="text-xs font-normal text-mute font-sans mt-1">Deploy tasks above to synchronize operations.</p>
+      </div>
+    </div>
+  </div>
+  
+  <div class="mt-12 flex justify-center">
+    <button id="clear-all" class="text-[10px] font-mono font-medium uppercase tracking-widest text-high hover:bg-error-soft/30 hover:text-error border border-error/20 px-4 py-2 rounded transition-all opacity-0 pointer-events-none cursor-pointer">
+      Purge Cleared Objectives
+    </button>
+  </div>
+</div>
+
+<script>
+  interface Task {
+    id: string;
+    text: string;
+    priority: 'low' | 'medium' | 'high';
+    completed: boolean;
+    createdAt: number;
+    dueDate?: string;
+    alertEnabled?: boolean;
+    alertNotified?: boolean;
+  }
+
+  let tasks: Task[] = JSON.parse(localStorage.getItem('dofast_tasks') || '[]');
+  let currentFilter = 'all';
+  let searchQuery = '';
+  let selectedPriority = 'medium';
+  let isAlertActive = false;
+
+  const taskList = document.getElementById('task-list')!;
+  const taskInput = document.getElementById('task-input') as HTMLInputElement;
+  const taskDate = document.getElementById('task-date') as HTMLInputElement;
+  const alertToggle = document.getElementById('alert-toggle')!;
+  const notificationBtn = document.getElementById('enable-notifications')!;
+  const searchInput = document.getElementById('search-input') as HTMLInputElement;
+  const addBtn = document.getElementById('add-btn')!;
+  const clearAllBtn = document.getElementById('clear-all')!;
+  const prioBtns = document.querySelectorAll('.p-btn');
+  const filterBtns = document.querySelectorAll('.f-btn');
+
+  function save() {
+    localStorage.setItem('dofast_tasks', JSON.stringify(tasks));
+    render();
+  }
+
+  function render() {
+    const filtered = tasks.filter(t => {
+      const matchSearch = t.text.toLowerCase().includes(searchQuery.toLowerCase());
+      const matchFilter = currentFilter === 'all' || 
+                        (currentFilter === 'active' && !t.completed) || 
+                        (currentFilter === 'scheduled' && !t.completed && t.dueDate) ||
+                        (currentFilter === 'completed' && t.completed) ||
+                        (currentFilter === 'low' && t.priority === 'low') ||
+                        (currentFilter === 'medium' && t.priority === 'medium') ||
+                        (currentFilter === 'high' && t.priority === 'high');
+      return matchSearch && matchFilter;
+    }).sort((a, b) => b.createdAt - a.createdAt);
+
+    taskList.querySelectorAll('.task-item').forEach(e => e.remove());
+    
+    if (filtered.length === 0) {
+      document.getElementById('empty-state')!.classList.remove('hidden');
+    } else {
+      document.getElementById('empty-state')!.classList.add('hidden');
+      filtered.forEach((t, i) => taskList.appendChild(createEl(t, i)));
+    }
+
+    // Stats
+    document.getElementById('stat-total')!.innerText = tasks.length.toString();
+    const done = tasks.filter(t => t.completed).length;
+    document.getElementById('stat-done')!.innerText = done.toString();
+    
+    clearAllBtn.classList.toggle('opacity-0', done === 0);
+    clearAllBtn.classList.toggle('pointer-events-none', done === 0);
+
+    // Update Global Notification Status
+    const statusText = notificationBtn.querySelector('span')!;
+    const statusSvg = notificationBtn.querySelector('svg')!;
+    const hasNotificationSupport = typeof Notification !== 'undefined';
+    if (hasNotificationSupport && Notification.permission === 'granted') {
+      statusText.innerText = 'Alerts On';
+      statusText.setAttribute('class', 'text-[9px] font-mono font-medium text-success uppercase tracking-wider mt-2.5 transition-colors');
+      statusSvg.setAttribute('class', 'text-success transition-colors');
+    } else {
+      statusText.innerText = hasNotificationSupport ? 'Alerts Off' : 'Not Supported';
+      statusText.setAttribute('class', 'text-[9px] font-mono font-medium text-mute uppercase tracking-wider mt-2.5 transition-colors');
+      statusSvg.setAttribute('class', 'text-mute transition-colors');
+    }
+
+    // Update Filter Styles
+    filterBtns.forEach(btn => {
+      const filter = btn.getAttribute('data-filter');
+      if (filter === currentFilter) {
+        btn.className = `f-btn h-8 px-4 rounded-full text-xs font-medium bg-primary text-on-primary border border-primary shadow-sm transition-all cursor-pointer`;
+      } else {
+        if (filter === 'low') {
+          btn.className = `f-btn h-8 px-4 rounded-full text-xs font-medium bg-canvas text-link border border-hairline hover:bg-canvas-soft-2 transition-all cursor-pointer`;
+        } else if (filter === 'medium') {
+          btn.className = `f-btn h-8 px-4 rounded-full text-xs font-medium bg-canvas text-medium border border-hairline hover:bg-canvas-soft-2 transition-all cursor-pointer`;
+        } else if (filter === 'high') {
+          btn.className = `f-btn h-8 px-4 rounded-full text-xs font-medium bg-canvas text-high border border-hairline hover:bg-canvas-soft-2 transition-all cursor-pointer`;
+        } else {
+          btn.className = `f-btn h-8 px-4 rounded-full text-xs font-medium bg-canvas text-body border border-hairline hover:text-ink hover:bg-canvas-soft-2 transition-all cursor-pointer`;
+        }
+      }
+    });
+  }
+
+  function createEl(task: Task, index: number) {
+    const div = document.createElement('div');
+    const isFeatured = task.priority === 'high' && !task.completed;
+    
+    if (isFeatured) {
+      div.className = `task-item bg-primary text-on-primary rounded-md shadow-lvl3 hover:shadow-lvl4 hover:-translate-y-0.5 border border-primary transition-all duration-300 animate-in flex flex-col justify-between p-5`;
+    } else {
+      div.className = `task-item bg-canvas text-ink rounded-md shadow-lvl2 hover:shadow-lvl3 hover:-translate-y-0.5 border border-hairline transition-all duration-300 animate-in flex flex-col justify-between p-5 ${task.completed ? 'opacity-50 blur-[0.3px]' : ''}`;
+    }
+    
+    div.style.animationDelay = `${index * 40}ms`;
+    
+    const prioBadge = isFeatured 
+      ? `<span class="text-[9px] font-mono font-semibold uppercase tracking-wider border border-white/20 px-2 py-0.5 rounded bg-white/10 text-on-primary">High</span>`
+      : task.priority === 'high'
+      ? `<span class="text-[9px] font-mono font-semibold uppercase tracking-wider border border-hairline px-2 py-0.5 rounded bg-canvas-soft text-mute">High</span>`
+      : task.priority === 'medium'
+      ? `<span class="text-[9px] font-mono font-semibold uppercase tracking-wider border border-medium/20 px-2 py-0.5 rounded bg-warning-soft/35 text-medium">Med</span>`
+      : `<span class="text-[9px] font-mono font-semibold uppercase tracking-wider border border-low/25 px-2 py-0.5 rounded bg-link-bg-soft/40 text-low">Low</span>`;
+
+    const dateBadge = task.dueDate ? `
+      <div class="flex items-center gap-1.5 px-2 py-0.5 rounded font-mono text-[9px] ${isFeatured ? 'bg-white/10 border border-white/15 text-white/90' : 'bg-canvas-soft-2 border border-hairline text-body'}">
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        ${new Date(task.dueDate).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
+      </div>
+    ` : '';
+
+    const alertIcon = task.alertEnabled ? `
+      <div class="${isFeatured ? 'text-white' : 'text-link'} animate-pulse" title="Active Alert">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      </div>
+    ` : '';
+
+    const delBtnColor = isFeatured ? 'text-white/60 hover:text-white hover:bg-white/10' : 'text-mute hover:text-error hover:bg-canvas-soft-2';
+    const checkBtnStyles = isFeatured
+      ? `bg-canvas text-ink border border-white hover:bg-canvas-soft-2`
+      : task.completed
+      ? `bg-primary text-on-primary border border-primary`
+      : `bg-canvas text-ink border border-hairline hover:bg-canvas-soft-2`;
+
+    div.innerHTML = `
+      <div class="h-full flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-2">
+              ${prioBadge}
+              ${dateBadge}
+              ${alertIcon}
+            </div>
+            <button class="del-btn ${delBtnColor} transition-all p-1.5 rounded cursor-pointer">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
+            </button>
+          </div>
+          <p class="text-base font-semibold tracking-tight leading-snug ${task.completed ? 'line-through opacity-50' : ''}">${task.text}</p>
+        </div>
+        <div class="mt-6 pt-4 border-t ${isFeatured ? 'border-white/10' : 'border-hairline'} flex items-center justify-between">
+          <span class="font-mono text-[9px] ${isFeatured ? 'text-white/60' : 'text-mute'} tracking-wider">${new Date(task.createdAt).toLocaleDateString()}</span>
+          <button class="check-btn flex items-center gap-1.5 group/check cursor-pointer">
+            <div class="w-5 h-5 rounded flex items-center justify-center transition-all ${checkBtnStyles}">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" class="transition-all duration-200 ${task.completed ? 'scale-100' : 'scale-0'}"><polyline points="20 6 9 17 4 12" class="${task.completed ? 'animate-draw' : ''}"/></svg>
+            </div>
+            <span class="text-[10px] font-bold ${isFeatured ? 'text-white/80 group-hover/check:text-white' : 'text-mute group-hover/check:text-ink'} uppercase tracking-wider">Done</span>
+          </button>
+        </div>
+      </div>
+    `;
+
+    div.querySelector('.del-btn')?.addEventListener('click', () => {
+      div.style.animation = 'fade-out-right 0.25s forwards';
+      setTimeout(() => { tasks = tasks.filter(t => t.id !== task.id); save(); }, 250);
+    });
+
+    div.querySelector('.check-btn')?.addEventListener('click', () => {
+      task.completed = !task.completed;
+      save();
+    });
+
+    return div;
+  }
+
+  // Notification Engine
+  function checkAlerts() {
+    if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+    
+    const now = new Date();
+    const today = now.toISOString().split('T')[0];
+    
+    tasks.forEach(task => {
+      if (task.alertEnabled && !task.completed && !task.alertNotified && task.dueDate === today) {
+        new Notification("DoFast Alert", {
+          body: `Objective due today: ${task.text}`,
+          icon: "/favicon.svg"
+        });
+        task.alertNotified = true;
+        save();
+      }
+    });
+  }
+
+  setInterval(checkAlerts, 60000); // Check every minute
+
+  // Event Listeners
+  addBtn.addEventListener('click', () => {
+    const text = taskInput.value.trim();
+    if (!text) return;
+    const dueDate = taskDate.value || undefined;
+    tasks.push({ 
+      id: Math.random().toString(36).substr(2, 9), 
+      text, 
+      priority: selectedPriority as any, 
+      completed: false, 
+      createdAt: Date.now(),
+      dueDate,
+      alertEnabled: isAlertActive
+    });
+    taskInput.value = '';
+    taskDate.value = '';
+    isAlertActive = false;
+    alertToggle.classList.remove('text-link');
+    save();
+  });
+
+  alertToggle.addEventListener('click', () => {
+    if (typeof Notification === 'undefined') {
+      alert('Notifications are not supported by this browser.');
+      return;
+    }
+    isAlertActive = !isAlertActive;
+    alertToggle.classList.toggle('text-link', isAlertActive);
+    if (isAlertActive && Notification.permission !== 'granted') {
+      Notification.requestPermission();
+    }
+  });
+
+  notificationBtn.addEventListener('click', () => {
+    if (typeof Notification === 'undefined') {
+      alert('Notifications are not supported by this browser.');
+      return;
+    }
+    Notification.requestPermission().then(() => render());
+  });
+
+  taskInput.addEventListener('keypress', e => e.key === 'Enter' && addBtn.click());
+  searchInput.addEventListener('input', e => { searchQuery = (e.target as HTMLInputElement).value; render(); });
+  clearAllBtn.addEventListener('click', () => { tasks = tasks.filter(t => !t.completed); save(); });
+
+  prioBtns.forEach(b => b.addEventListener('click', () => {
+    selectedPriority = b.getAttribute('data-prio')!;
+    prioBtns.forEach(btn => {
+      btn.className = `p-btn px-4 h-full rounded-sm text-[10px] font-sans font-medium uppercase tracking-wider transition-all text-body hover:text-ink cursor-pointer`;
+    });
+    b.className = `p-btn px-4 h-full rounded-sm text-[10px] font-sans font-medium uppercase tracking-wider transition-all bg-canvas text-ink shadow-sm border border-hairline/50 cursor-pointer`;
+  }));
+
+  filterBtns.forEach(b => b.addEventListener('click', () => {
+    currentFilter = b.getAttribute('data-filter')!;
+    filterBtns.forEach(btn => {
+      const filter = btn.getAttribute('data-filter');
+      if (filter === 'low') {
+        btn.className = `f-btn h-8 px-4 rounded-full text-xs font-medium bg-canvas border border-hairline text-link hover:bg-canvas-soft-2 transition-all cursor-pointer`;
+      } else if (filter === 'medium') {
+        btn.className = `f-btn h-8 px-4 rounded-full text-xs font-medium bg-canvas border border-hairline text-medium hover:bg-canvas-soft-2 transition-all cursor-pointer`;
+      } else if (filter === 'high') {
+        btn.className = `f-btn h-8 px-4 rounded-full text-xs font-medium bg-canvas border border-hairline text-high hover:bg-canvas-soft-2 transition-all cursor-pointer`;
+      } else {
+        btn.className = `f-btn h-8 px-4 rounded-full text-xs font-medium bg-canvas text-body border border-hairline hover:text-ink hover:bg-canvas-soft-2 transition-all cursor-pointer`;
+      }
+    });
+    b.className = `f-btn h-8 px-4 rounded-full text-xs font-medium bg-primary text-on-primary border border-primary shadow-sm transition-all cursor-pointer`;
+    render();
+  }));
+
+  document.getElementById('add-task-shortcut')?.addEventListener('click', () => taskInput.focus());
+
+  // Listen to keyboard shortcut Ctrl+N or cmd+N to focus the task input
+  window.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'n') {
+      e.preventDefault();
+      taskInput.focus();
+    }
+  });
+
+  // Watch for theme mutations to re-evaluate colors of elements if needed
+  const observer = new MutationObserver(() => {
+    render();
+  });
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+
+  render();
+</script>

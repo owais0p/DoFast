@@ -1,0 +1,79 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Navbar from '../components/Navbar.astro';
+import TaskBoard from '../components/TaskBoard.astro';
+---
+
+<Layout title="DoFast | Elite Performance Management">
+	<Navbar />
+	<main class="min-h-screen bg-canvas-soft overflow-hidden relative">
+		<!-- High-Fidelity Brand Mesh Gradient Backdrop -->
+		<div class="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-[1400px] h-[550px] pointer-events-none z-0 overflow-hidden opacity-[0.38] mix-blend-normal">
+			<div class="absolute top-[-25%] left-[-5%] w-[45%] h-[75%] rounded-full bg-[#007cf0] blur-[120px] opacity-40"></div>
+			<div class="absolute top-[-30%] left-[20%] w-[50%] h-[70%] rounded-full bg-[#00dfd8] blur-[130px] opacity-35"></div>
+			<div class="absolute top-[-20%] left-[45%] w-[40%] h-[80%] rounded-full bg-[#7928ca] blur-[120px] opacity-40"></div>
+			<div class="absolute top-[-15%] right-[10%] w-[35%] h-[75%] rounded-full bg-[#ff0080] blur-[110px] opacity-35"></div>
+			<div class="absolute top-[-5%] right-[-10%] w-[30%] h-[60%] rounded-full bg-[#f9cb28] blur-[100px] opacity-30"></div>
+		</div>
+		
+		<div class="relative z-10">
+			<TaskBoard />
+		</div>
+	</main>
+	
+	<!-- 4-Column Clean Vercel-style Footer -->
+	<footer class="bg-canvas border-t border-hairline relative z-10 py-16 px-6">
+		<div class="w-full max-w-[1400px] mx-auto grid grid-cols-2 md:grid-cols-4 gap-10">
+			<div>
+				<h4 class="font-mono text-xs font-medium uppercase tracking-[0.15em] text-ink mb-4">Product</h4>
+				<ul class="space-y-2.5">
+					<li><a href="#" class="text-xs font-normal text-body hover:text-ink transition-colors">Objectives</a></li>
+					<li><a href="#" class="text-xs font-normal text-body hover:text-ink transition-colors">Workspace</a></li>
+					<li><a href="#" class="text-xs font-normal text-body hover:text-ink transition-colors">Analytics</a></li>
+					<li><a href="#" class="text-xs font-normal text-body hover:text-ink transition-colors">Pricing</a></li>
+				</ul>
+			</div>
+			<div>
+				<h4 class="font-mono text-xs font-medium uppercase tracking-[0.15em] text-ink mb-4">Resources</h4>
+				<ul class="space-y-2.5">
+					<li><a href="#" class="text-xs font-normal text-body hover:text-ink transition-colors">Documentation</a></li>
+					<li><a href="#" class="text-xs font-normal text-body hover:text-ink transition-colors">Changelog</a></li>
+					<li><a href="#" class="text-xs font-normal text-body hover:text-ink transition-colors">System Status</a></li>
+					<li><a href="#" class="text-xs font-normal text-body hover:text-ink transition-colors">API Guide</a></li>
+				</ul>
+			</div>
+			<div>
+				<h4 class="font-mono text-xs font-medium uppercase tracking-[0.15em] text-ink mb-4">Company</h4>
+				<ul class="space-y-2.5">
+					<li><a href="#" class="text-xs font-normal text-body hover:text-ink transition-colors">Laboratories</a></li>
+					<li><a href="#" class="text-xs font-normal text-body hover:text-ink transition-colors">About Us</a></li>
+					<li><a href="#" class="text-xs font-normal text-body hover:text-ink transition-colors">Careers</a></li>
+					<li><a href="#" class="text-xs font-normal text-body hover:text-ink transition-colors">Blog</a></li>
+				</ul>
+			</div>
+			<div>
+				<h4 class="font-mono text-xs font-medium uppercase tracking-[0.15em] text-ink mb-4">Legal</h4>
+				<ul class="space-y-2.5">
+					<li><a href="#" class="text-xs font-normal text-body hover:text-ink transition-colors">Privacy Policy</a></li>
+					<li><a href="#" class="text-xs font-normal text-body hover:text-ink transition-colors">Terms of Service</a></li>
+					<li><a href="#" class="text-xs font-normal text-body hover:text-ink transition-colors">Security</a></li>
+					<li><a href="#" class="text-xs font-normal text-body hover:text-ink transition-colors">Contact</a></li>
+				</ul>
+			</div>
+		</div>
+		<div class="w-full max-w-[1400px] mx-auto mt-12 pt-8 border-t border-hairline flex flex-col sm:flex-row justify-between items-center gap-4">
+			<div class="flex items-center gap-2">
+				<svg class="w-4 h-4 text-primary fill-current shrink-0" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+					<path d="M3 4.5L12 12L3 19.5V4.5ZM12 4.5L21 12L12 19.5V4.5Z" />
+				</svg>
+				<p class="font-mono text-[10px] font-medium uppercase tracking-[0.15em] text-mute">
+					© 2026 DoFast Laboratories. All systems operational.
+				</p>
+			</div>
+			<div class="flex items-center gap-2 font-mono text-[10px] text-mute uppercase tracking-widest">
+				<span>Global region: us-east</span>
+				<span class="w-1.5 h-1.5 rounded-full bg-[#0070f3] animate-pulse"></span>
+			</div>
+		</div>
+	</footer>
+</Layout>

@@ -1,0 +1,19 @@
+# build output
+dist/
+
+# dependencies
+node_modules/
+
+# cache
+.astro/
+
+# system files
+.DS_Store
+Thumbs.db
+.vscode/
+
+# agent & environment files
+.env
+.env.production
+.agents/
+*.log
